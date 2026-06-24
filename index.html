@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GEO-LOG: Logbook Digital STAGEOF Malang</title>
+    <style>
+        :root {
+            --primary-color: #0f172a; 
+            --accent-color: #0284c7;  
+            --background-color: #f8fafc;
+            --text-color: #334155;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 15px;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: 10px auto;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 2px dashed #cbd5e1;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .header .brand {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--accent-color);
+            margin: 0;
+        }
+
+        .header h2 {
+            margin: 5px 0 0 0;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .header p {
+            margin: 5px 0 0 0;
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--primary-color);
+            font-size: 0.95rem;
+        }
+
+        input[type="text"], input[type="date"], textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background-color: #f8fafc;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            background-color: #fff;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        textarea {
+            resize: vertical;
+            height: 120px;
+        }
+
+        .flex-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        button {
+            cursor: pointer;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+            width: 100%;
+            padding: 14px;
+            font-size: 1.05rem;
+            box-shadow: 0 4px 6px -1px rgba(2, 132, 199, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-color: #0369a1;
+            transform: translateY(-1px);
+        }
+
+        .btn-primary:disabled {
+            background-color: #94a3b8;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background-color: #10b981;
+            color: white;
+        }
+        .btn-success:hover { background-color: #059669; }
+
+        .btn-danger {
+            background-color: #f43f5e;
+            color: white;
+            padding: 12px 15px;
+        }
+        .btn-danger:hover { background-color: #e11d48; }
+
+        .btn-secondary {
+            background-color: #64748b;
+            color: white;
+            width: 100%;
+            padding: 12px;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+        .btn-secondary:hover { background-color: #475569; }
+
+        .management-box {
+            background: #f1f5f9;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .management-box h4 {
+            margin-top: 0;
+            margin-bottom: 12px;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        #loadingStatus {
+            display: none;
+            text-align: center;
+            font-weight: 600;
+            color: var(--accent-color);
+            margin-top: 15px;
+            font-size: 0.9rem;
+            animation: pulse 1.5s infinite;
+        }
+
+        #imgPreview {
+            display: none;
+            max-width: 100%;
+            height: auto;
+            margin-top: 10px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ==========================================================================
+           CSS KHUSUS UNTUK CETAK PDF
+           ========================================================================== */
+        @media print {
+            body {
+                background-color: #fff;
+                color: #000;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border: none;
+                max-width: 100%;
+                padding: 0;
+                margin: 0;
+            }
+            .management-box, 
+            button, 
+            #loadingStatus, 
+            input[type="file"] {
+                display: none !important;
+            }
+            .header .brand {
+                display: block !important;
+                color: #0284c7 !important;
+                font-size: 20pt !important;
+            }
+            input[type="text"], input[type="date"], textarea, select {
+                border: none;
+                background-color: transparent;
+                padding: 5px 0;
+                font-size: 11pt;
+                color: #000;
+                appearance: none;
+                -webkit-appearance: none;
+                width: 100% !important;
+            }
+            textarea {
+                height: auto;
+                white-space: pre-wrap;
+            }
+            label {
+                font-size: 11pt;
+                margin-top: 15px;
+                border-bottom: 1px solid #cbd5e1;
+                padding-bottom: 2px;
+            }
+            .form-group {
+                margin-bottom: 15px;
+                page-break-inside: avoid;
+            }
+            #imgPreview {
+                max-height: 280px;
+                object-fit: contain;
+                display: block !important;
+                margin-top: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <div class="brand">📌 GEO-LOG</div>
+        <h2>Sistem Logbook Digital Harian</h2>
+        <p>Stasiun Geofisika Kelas III Malang</p>
+    </div>
+
+    <div class="management-box">
+        <h4>⚙️ Tambah Identitas Baru</h4>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
+            <input type="text" id="inputNama" placeholder="Nama Lengkap">
+            <input type="text" id="inputNim" placeholder="NIM / NISN / No. Identitas">
+        </div>
+        <div class="flex-group">
+            <input type="text" id="inputCampus" placeholder="Asal Kampus / Sekolah" style="flex: 1;">
+            <button type="button" class="btn-success" onclick="simpanMahasiswa()">+ Tambah Nama</button>
+        </div>
+    </div>
+
+    <form id="formLogbook">
+        
+        <div class="form-group">
+            <label for="pilihMahasiswa">Identitas Peserta:</label>
+            <div class="flex-group">
+                <select id="pilihMahasiswa" required onchange="updateDetailMahasiswa()" style="flex: 1;">
+                    <option value="">-- Cari / Pilih Nama Anda --</option>
+                </select>
+                <button type="button" class="btn-danger" onclick="hapusNamaTerpilih()" title="Hapus nama terpilih dari daftar">🗑️ Hapus Nama</button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="tanggal">Tanggal Kegiatan:</label>
+            <input type="date" id="tanggal" required>
+        </div>
+
+        <div class="form-group">
+            <label for="kegiatan">Penjelasan Kegiatan:</label>
+            <textarea id="kegiatan" placeholder="Contoh: Melakukan monitoring gempa bumi real-time, kalibrasi alat seismo, atau pengolahan data petir harian..." required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="foto">Foto Dokumentasi Kegiatan:</label>
+            <input type="file" id="foto" accept="image/*" required onchange="previewImage(this)">
+            <img id="imgPreview" alt="Preview Foto Dokumentasi">
+        </div>
+
+        <button type="submit" id="btnSubmit" class="btn-primary">Kirim Logbook Ke Server</button>
+        <button type="button" class="btn-secondary" onclick="cetakPDF()">🖨️ Cetak / Simpan Jadi PDF</button>
+        
+        <div id="loadingStatus">🔄 Sedang mengunggah data & enkripsi foto ke Google Drive... Mohon jangan tutup halaman ini.</div>
+    </form>
+</div>
+
+<script>
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwbCYNIuSmekpEODY2BvN9BRZGtWswu6WePlMo1ujLEt-aDud0udmN5Zb_eOv1r3S_j/exec";
+
+    document.addEventListener("DOMContentLoaded", function() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('tanggal').value = today;
+        tampilkanMahasiswa();
+    });
+
+    function previewImage(input) {
+        const preview = document.getElementById('imgPreview');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            }
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            preview.src = "";
+            preview.style.display = 'none';
+        }
+    }
+
+    function cetakPDF() {
+        const select = document.getElementById('pilihMahasiswa');
+        if (!select.value) {
+            alert("Silakan pilih identitas nama Anda terlebih dahulu sebelum mencetak!");
+            return;
+        }
+        window.print();
+    }
+
+    function simpanMahasiswa() {
+        const nama = document.getElementById('inputNama').value.trim();
+        const nim = document.getElementById('inputNim').value.trim();
+        const kampus = document.getElementById('inputCampus').value.trim();
+
+        if (!nama || !nim || !kampus) {
+            alert("Mohon isi semua bidang: Nama, NIM/No. Identitas, dan Asal Kampus/Sekolah!");
+            return;
+        }
+
+        let database = JSON.parse(localStorage.getItem('db_geolog_user')) || [];
+        if (database.some(m => m.nim === nim)) {
+            alert("Nomor Induk ini sudah terdaftar!");
+            return;
+        }
+
+        database.push({ nama, nim, kampus });
+        localStorage.setItem('db_geolog_user', JSON.stringify(database));
+        
+        document.getElementById('inputNama').value = '';
+        document.getElementById('inputNim').value = '';
+        document.getElementById('inputCampus').value = '';
+
+        alert("Identitas berhasil disimpan!");
+        tampilkanMahasiswa();
+    }
+
+    function tampilkanMahasiswa() {
+        const select = document.getElementById('pilihMahasiswa');
+        let database = JSON.parse(localStorage.getItem('db_geolog_user')) || [];
+        select.innerHTML = '<option value="">-- Cari / Pilih Nama Anda --</option>';
+        database.forEach(m => {
+            let opt = document.createElement('option');
+            opt.value = JSON.stringify(m);
+            opt.innerHTML = `${m.nama} (${m.nim}) - ${m.kampus}`;
+            select.appendChild(opt);
+        });
+    }
+
+    let userTerpilih = null;
+    function updateDetailMahasiswa() {
+        const select = document.getElementById('pilihMahasiswa');
+        userTerpilih = select.value ? JSON.parse(select.value) : null;
+    }
+
+    function hapusNamaTerpilih() {
+        const select = document.getElementById('pilihMahasiswa');
+        if (!select.value) {
+            alert("Silakan pilih nama dalam daftar terlebih dahulu yang ingin dihapus!");
+            return;
+        }
+
+        if (confirm(`Apakah Anda yakin ingin menghapus identitas "${userTerpilih.nama}" dari perangkat ini?`)) {
+            let database = JSON.parse(localStorage.getItem('db_geolog_user')) || [];
+            database = database.filter(m => m.nim !== userTerpilih.nim);
+            localStorage.setItem('db_geolog_user', JSON.stringify(database));
+            userTerpilih = null;
+            
+            tampilkanMahasiswa();
+            document.getElementById('imgPreview').style.display = 'none';
+            alert("Identitas sukses dihapus.");
+        }
+    }
+
+    document.getElementById('formLogbook').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (!userTerpilih) {
+            alert("Pilih identitas nama Anda terlebih dahulu!");
+            return;
+        }
+
+        const btnSubmit = document.getElementById('btnSubmit');
+        const loadingStatus = document.getElementById('loadingStatus');
+        const fileInput = document.getElementById('foto').files[0];
+
+        btnSubmit.disabled = true;
+        loadingStatus.style.display = 'block';
+
+        const reader = new FileReader();
+        reader.readAsDataURL(fileInput);
+        reader.onload = function() {
+            const rawLog = reader.result.split(',')[1];
+            
+            // Variabel payload tetap menggunakan nama 'kampus' agar sinkron dengan database
+            const payload = {
+                nama: userTerpilih.nama,
+                nim: userTerpilih.nim,
+                kampus: userTerpilih.kampus,
+                tanggal: document.getElementById('tanggal').value,
+                kegiatan: document.getElementById('kegiatan').value,
+                fotoData: rawLog,
+                fotoName: fileInput.name,
+                fotoMime: fileInput.type
+            };
+
+            fetch(WEB_APP_URL, {
+                method: 'POST',
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(response => {
+                if(response.result === "success") {
+                    alert("✅ Logbook GEO-LOG Berhasil Terkirim!");
+                    document.getElementById('kegiatan').value = '';
+                    document.getElementById('foto').value = '';
+                    document.getElementById('imgPreview').style.display = 'none';
+                } else {
+                    alert("❌ Gagal Mengirim: " + response.error);
+                }
+            })
+            .catch(err => {
+                alert("❌ Terjadi gangguan jaringan atau URL Apps Script Anda tidak valid.");
+                console.error(err);
+            })
+            .finally(() => {
+                btnSubmit.disabled = false;
+                loadingStatus.style.display = 'none';
+            });
+        };
+    });
+</script>
+
+</body>
+</html>
