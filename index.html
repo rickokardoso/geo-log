@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GEO-LOG: Logbook Digital STAGEOF Malang</title>
+    <title>GEO-LOG: Logbook Digital Stageof Malang</title>
     <style>
         :root {
             --primary-color: #0f172a; 
@@ -36,6 +36,18 @@
             padding-bottom: 20px;
             margin-bottom: 25px;
             position: relative;
+        }
+
+        /* Konfigurasi Logo Mengikuti Standar Singo-Metric */
+        .logo-container {
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .logo-bmkg {
+            width: 75px;
+            height: auto;
+            display: inline-block;
         }
 
         .header .brand {
@@ -216,6 +228,17 @@
             input[type="file"] {
                 display: none !important;
             }
+            
+            /* Memastikan Logo Ikut Terbawa Saat Print */
+            .logo-container {
+                display: block !important;
+                margin-bottom: 15px;
+            }
+            .logo-bmkg {
+                display: inline-block !important;
+                width: 75px !important;
+            }
+
             .header .brand {
                 display: block !important;
                 color: #0284c7 !important;
@@ -258,6 +281,9 @@
 
 <div class="container">
     <div class="header">
+        <div class="logo-container">
+            <img src="https://www.bmkg.go.id/asset/img/logo/logo-bmkg.png" class="logo-bmkg" alt="Logo BMKG">
+        </div>
         <div class="brand">📌 GEO-LOG</div>
         <h2>Sistem Logbook Digital Harian</h2>
         <p>Stasiun Geofisika Kelas III Malang</p>
@@ -427,7 +453,6 @@
         reader.onload = function() {
             const rawLog = reader.result.split(',')[1];
             
-            // Variabel payload tetap menggunakan nama 'kampus' agar sinkron dengan database
             const payload = {
                 nama: userTerpilih.nama,
                 nim: userTerpilih.nim,
