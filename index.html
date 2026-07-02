@@ -38,7 +38,6 @@
             position: relative;
         }
 
-        /* Konfigurasi Logo Mengikuti Standar Singo-Metric */
         .logo-container {
             margin-bottom: 12px;
             text-align: center;
@@ -104,6 +103,11 @@
         textarea {
             resize: vertical;
             height: 120px;
+        }
+
+        /* Menyembunyikan div penampung teks cetak saat di browser layar */
+        .print-text-area {
+            display: none;
         }
 
         .flex-group {
@@ -207,21 +211,37 @@
         }
 
         /* ==========================================================================
-           CSS KHUSUS UNTUK CETAK PDF
+           CSS FINAL UNTUK CETAK PDF (ANTI TERPOTONG & FOTO MENYESUAIKAN TINGGI TEKS)
            ========================================================================== */
         @media print {
-            body {
-                background-color: #fff;
-                color: #000;
-                padding: 0;
+            /* Memaksa elemen html dan body mengalir alami */
+            html, body {
+                background-color: #fff !important;
+                color: #000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                height: auto !important;
+                display: block !important;
             }
+
+            /* Membongkar container agar menjadi blok murni mengikuti tinggi konten */
             .container {
-                box-shadow: none;
-                border: none;
-                max-width: 100%;
-                padding: 0;
-                margin: 0;
+                box-shadow: none !important;
+                border: none !important;
+                max-width: 100% !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                display: block !important;
+                height: auto !important;
             }
+
+            #formLogbook {
+                display: block !important;
+                height: auto !important;
+            }
+
+            /* Sembunyikan elemen manajemen input yang tidak diperlukan */
             .management-box, 
             button, 
             #loadingStatus, 
@@ -229,7 +249,6 @@
                 display: none !important;
             }
             
-            /* Memastikan Logo Ikut Terbawa Saat Print */
             .logo-container {
                 display: block !important;
                 margin-bottom: 15px;
@@ -244,35 +263,62 @@
                 color: #0284c7 !important;
                 font-size: 20pt !important;
             }
-            input[type="text"], input[type="date"], textarea, select {
-                border: none;
-                background-color: transparent;
-                padding: 5px 0;
-                font-size: 11pt;
-                color: #000;
-                appearance: none;
-                -webkit-appearance: none;
+
+            /* Desain teks input statis saat dicetak */
+            input[type="text"], input[type="date"], select {
+                border: none !important;
+                background-color: transparent !important;
+                padding: 5px 0 !important;
+                font-size: 11pt !important;
+                color: #000 !important;
+                appearance: none !important;
+                -webkit-appearance: none !important;
                 width: 100% !important;
-            }
-            textarea {
-                height: auto;
-                white-space: pre-wrap;
-            }
-            label {
-                font-size: 11pt;
-                margin-top: 15px;
-                border-bottom: 1px solid #cbd5e1;
-                padding-bottom: 2px;
-            }
-            .form-group {
-                margin-bottom: 15px;
-                page-break-inside: avoid;
-            }
-            #imgPreview {
-                max-height: 280px;
-                object-fit: contain;
                 display: block !important;
-                margin-top: 15px;
+            }
+
+            /* SEMBUNYIKAN TEXTAREA ASLI */
+            textarea {
+                display: none !important;
+            }
+
+            /* TAMPILKAN PENAMPUNG TEKS YANG MELAR ALAMI */
+            .print-text-area {
+                display: block !important;
+                font-size: 11pt !important;
+                line-height: 1.6 !important;
+                color: #000 !important;
+                white-space: pre-wrap !important; /* Menjaga spasi enter */
+                word-wrap: break-word !important; /* Memotong kata jika meluber kesamping */
+                padding: 10px 0 !important;
+                text-align: justify !important;
+                height: auto !important; /* Memaksa tinggi otomatis menyesuaikan teks */
+            }
+
+            label {
+                font-size: 11pt !important;
+                margin-top: 20px !important;
+                border-bottom: 1px solid #cbd5e1 !important;
+                padding-bottom: 4px !important;
+                display: block !important;
+            }
+
+            /* Atur grup form agar tidak pecah/terpotong di tengah halaman secara paksa */
+            .form-group {
+                margin-bottom: 20px !important;
+                display: block !important;
+                page-break-inside: avoid !important; 
+            }
+
+            /* FOTO OTOMATIS BERADA DI BAWAH TEKS */
+            #imgPreview {
+                display: block !important;
+                max-width: 100% !important;
+                max-height: 450px !important; /* Batasi agar tidak terlalu memakan lembar baru jika foto besar */
+                height: auto !important;
+                object-fit: contain !important;
+                margin-top: 15px !important;
+                page-break-inside: avoid !important; /* Mencegah gambar terbelah di tengah halaman */
             }
         }
     </style>
@@ -320,7 +366,8 @@
 
         <div class="form-group">
             <label for="kegiatan">Penjelasan Kegiatan:</label>
-            <textarea id="kegiatan" placeholder="Contoh: Melakukan monitoring gempa bumi real-time, kalibrasi alat seismo, atau pengolahan data petir harian..." required></textarea>
+            <textarea id="kegiatan" placeholder="Contoh: Melakukan monitoring gempa bumi real-time, kalibrasi alat seismo, atau pengolahan data petir harian..." required oninput="syncPrintText(this.value)"></textarea>
+            <div id="printKegiatan" class="print-text-area"></div>
         </div>
 
         <div class="form-group">
@@ -345,6 +392,11 @@
         tampilkanMahasiswa();
     });
 
+    // Fungsi sinkronisasi teks ke div penampung cetak
+    function syncPrintText(val) {
+        document.getElementById('printKegiatan').innerText = val;
+    }
+
     function previewImage(input) {
         const preview = document.getElementById('imgPreview');
         if (input.files && input.files[0]) {
@@ -366,6 +418,11 @@
             alert("Silakan pilih identitas nama Anda terlebih dahulu sebelum mencetak!");
             return;
         }
+        
+        // Paksa sinkronisasi teks sekali lagi sebelum jendela print terbuka
+        const teksKegiatan = document.getElementById('kegiatan').value;
+        syncPrintText(teksKegiatan);
+        
         window.print();
     }
 
@@ -473,6 +530,7 @@
                 if(response.result === "success") {
                     alert("✅ Logbook GEO-LOG Berhasil Terkirim!");
                     document.getElementById('kegiatan').value = '';
+                    document.getElementById('printKegiatan').innerText = ''; 
                     document.getElementById('foto').value = '';
                     document.getElementById('imgPreview').style.display = 'none';
                 } else {
